@@ -835,15 +835,18 @@ def blob_for_long(
             )
         )
         detailer_list.append(detailers.CloseAltDetailer())
-        detailer_list.append(
-            detailers.BandNexp(bandname="u", nexp=1, exptime=u_exptime)
-        )
         detailer_list.append(detailers.LabelRegionsAndDDFs())
         if extinction_limit is not None:
             # Add extinction_limit detailer for cloud masking in queue_manager.
             detailer_list.append(
                 detailers.ExtinctionLimitDetailer(extinction_limit=extinction_limit)
             )
+        if bandname2 is not None:
+            detailer_list.append(detailers.TakeAsPairsDetailer(bandname=bandname2))
+        # The BandNexp detailer must be after TakeAsPairsDetailer
+        detailer_list.append(
+            detailers.BandNexp(bandname="u", nexp=1, exptime=u_exptime)
+        )
 
         # List to hold tuples of (basis_function_object, weight)
         bfs = []
@@ -900,8 +903,6 @@ def blob_for_long(
             survey_name = "blob_long, %s" % bandname
         else:
             survey_name = "blob_long, %s%s" % (bandname, bandname2)
-        if bandname2 is not None:
-            detailer_list.append(detailers.TakeAsPairsDetailer(bandname=bandname2))
 
         if observation_reason is not None:
             survey_observation_reason = observation_reason
@@ -1412,16 +1413,19 @@ def generate_blobs(
             )
         )
         detailer_list.append(detailers.CloseAltDetailer())
-        if (bandname == "u") | (bandname2 == "u"):
-            detailer_list.append(
-                detailers.BandNexp(bandname="u", nexp=1, exptime=u_exptime)
-            )
         detailer_list.append(detailers.FlushForSchedDetailer())
         detailer_list.append(detailers.LabelRegionsAndDDFs())
         if extinction_limit is not None:
             # Add extinction_limit detailer for cloud masking in queue_manager.
             detailer_list.append(
                 detailers.ExtinctionLimitDetailer(extinction_limit=extinction_limit)
+            )
+        if bandname2 is not None:
+            detailer_list.append(detailers.TakeAsPairsDetailer(bandname=bandname2))
+        # The BandNexp detailer must be after TakeAsPairsDetailer.
+        if (bandname == "u") | (bandname2 == "u"):
+            detailer_list.append(
+                detailers.BandNexp(bandname="u", nexp=1, exptime=u_exptime)
             )
 
         # List to hold tuples of (basis_function_object, weight)
@@ -1513,8 +1517,6 @@ def generate_blobs(
             survey_name = "pair_%i %s" % (pair_time, bandname)
         else:
             survey_name = "pair_%i %s%s" % (pair_time, bandname, bandname2)
-        if bandname2 is not None:
-            detailer_list.append(detailers.TakeAsPairsDetailer(bandname=bandname2))
 
         observation_reason = f"pairs_{bandname}"
         if bandname2 is not None:
