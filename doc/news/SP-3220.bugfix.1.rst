@@ -1,1 +1,0 @@
-The BandNexp detailer must always follow the TakeAsPairs detailer to avoid copying the wrong exposure time into non-u band visits.

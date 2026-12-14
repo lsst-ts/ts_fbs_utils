@@ -6,6 +6,51 @@ Version History
 
 .. towncrier release notes start
 
+v0.20.0 (2026-12-14)
+====================
+
+New Features
+------------
+
+- Add the ``maintel/lsst_footprints.py`` module with ``get_footprints``, which builds the LSST rolling-cadence footprints, the template footprint and the ToO/microsurvey mask, and ``SURVEY_START_MJD``. The ``bandpasses`` argument restricts the footprints to a subset of bands. (`SP-3220 <https://rubinobs.atlassian.net//browse/SP-3220>`_)
+- In ``maintel/lsst_ddf_presched.py``, add ``read_ddf_obs_array`` to read the pre-computed DDF observations array, and update ``generate_ddf_scheduled_obs`` to use the v5.3 default exposure times, add the dayobs and a per-dayobs index to ``scheduler_note``, and set a minimum moon distance on the observations. (`SP-3220 <https://rubinobs.atlassian.net//browse/SP-3220>`_)
+- In ``maintel/lsst_surveys.py``, add cloud handling to all survey generators: ``apply_clouds_m5`` includes cloud extinction in the 5-sigma depth basis function, and ``extinction_limit`` adds a cloud mask and an ``ExtinctionLimitDetailer``. ``maintel/roman_surveys.py`` also gets ``extinction_limit``, and an ``ignore_obs`` argument. (`SP-3220 <https://rubinobs.atlassian.net//browse/SP-3220>`_)
+- In ``maintel/too_surveys.py``, add a ``BandSubstituteDetailer`` to the ToO surveys that use z band, so y band (i band for SSO twilight) is used when z is not available, and add a ``for_simulation`` argument. (`SP-3220 <https://rubinobs.atlassian.net//browse/SP-3220>`_)
+- In ``maintel/lsst_surveys.py``, rework ``gen_template_surveys`` to take templates in pairs (``BlobPairsSurvey``) with a per-band, declination-dependent seeing limit, a whole-sky cloud limit, fallback smaller areas and a configurable night window. (`SP-3220 <https://rubinobs.atlassian.net//browse/SP-3220>`_)
+- In ``maintel/lsst_surveys.py``, update the blob, long-gaps, greedy and twilight-near-sun surveys: support unpaired bands (``band2s=None``), scale blob pair times up to ``max_pair_time``, add u and g to the greedy surveys during dark time, and include the band in the twilight-near-sun survey names. (`SP-3220 <https://rubinobs.atlassian.net//browse/SP-3220>`_)
+
+
+Bug Fixes
+---------
+
+- The BandNexp detailer must always follow the TakeAsPairs detailer to avoid copying the wrong exposure time into non-u band visits. (`SP-3220 <https://rubinobs.atlassian.net//browse/SP-3220>`_)
+- In ``maintel/lsst_surveys.py``, fix ``blob_for_long`` reusing the first band pair's ``observation_reason`` for every later band pair. (`SP-3220 <https://rubinobs.atlassian.net//browse/SP-3220>`_)
+
+
+Documentation
+-------------
+
+- Clarify in ``maintel/basis_functions.py`` and ``maintel/surveys.py`` that the blob and DDF helpers are only used by ``MakeScheduler``, and fix the ``generate_ddf_surveys`` return annotation. (`SP-3220 <https://rubinobs.atlassian.net//browse/SP-3220>`_)
+
+
+API Removal or Deprecation
+--------------------------
+
+- Remove the science verification (SV) surveys (``sv_config``, ``sv_ddf_presched`` and ``sv_surveys``). (`SP-3220 <https://rubinobs.atlassian.net//browse/SP-3220>`_)
+- In ``maintel/too_surveys.py``, ``gen_too_surveys`` now takes its masks through the ``masks`` argument instead of building them from ``safety_mask_params``, and the ``split_long``/``long_exp_nsnaps`` arguments are removed. The GW survey names, target names and observation reasons drop ``case`` (e.g. ``GW_case_A`` -> ``GW_A``). (`SP-3220 <https://rubinobs.atlassian.net//browse/SP-3220>`_)
+- Rename ``safety_masks`` to ``standard_masks`` in ``maintel/lsst_surveys.py``, and the ``safety_mask_params`` arguments to ``standard_mask_params`` in ``lsst_surveys``, ``roman_surveys`` and ``stability_surveys``. (`SP-3220 <https://rubinobs.atlassian.net//browse/SP-3220>`_)
+- In ``maintel/lsst_surveys.py``, remove ``generate_short_blobs``, ``GOOD_SEEING_MAX`` (replaced by ``SEEING_FWHM_MAX_ZENITH_DEFAULT``), and the unused ``season*``, ``n_obs_template``, ``survey_start`` and ``max_alt`` arguments. (`SP-3220 <https://rubinobs.atlassian.net//browse/SP-3220>`_)
+- Remove support for multiple snaps: the ``NEXP``/``U_NEXP`` constants and all ``nexp``/``u_nexp``/``n_snaps`` arguments in ``lsst_surveys``, ``roman_surveys`` and ``too_surveys``, and ``nsnaps`` in ``generate_ddf_scheduled_obs``. Every visit is now a single exposure. (`SP-3220 <https://rubinobs.atlassian.net//browse/SP-3220>`_)
+
+
+Other Changes and Additions
+---------------------------
+
+- Update the ``lsst_surveys`` defaults for survey strategy v5.3: ``standard_masks`` always applies the wind mask (40 m/s) with no shadow time or time-limited shadow by default, the separate 76 degree zenith mask is removed, ``SCIENCE_PROGRAM`` is ``BLOCK-430``, and the blob survey slew and band-change estimates are updated. (`SP-3220 <https://rubinobs.atlassian.net//browse/SP-3220>`_)
+- Add unit tests for ``lsst_footprints``, the new ``lsst_surveys`` behaviour and ``stability_surveys``. (`SP-3220 <https://rubinobs.atlassian.net//browse/SP-3220>`_)
+- Require ``rubin-scheduler >=4.6.0``. (`SP-3220 <https://rubinobs.atlassian.net//browse/SP-3220>`_)
+
+
 v0.19.5 (2026-09-22)
 ====================
 
